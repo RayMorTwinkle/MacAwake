@@ -1,0 +1,179 @@
+swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+Target: arm64-apple-macosx15.0
+ProductName:		macOS
+ProductVersion:		15.3.1
+BuildVersion:		24D70
+sdk=15.5 mode=release TZ=UTC
+259e7953e5fdac4fcbc0a35964bc8fbacb0378e73a98a49db8309f8d3cae1b92  Sources/MacAwakeCore/Duration.swift
+049674d790a57dbf70001f54b803d91e06484384c4563346aa1fa500f0e8a617  Sources/MacAwakeCore/Session.swift
+3350397481ed4cd2c8f2b176c41b7beacb6f81f75bab63cb01597d3635ee39cf  Sources/MacAwakeCore/StatsCore.swift
+729506590e491b6aa9802ae633231a4297b6ddd6c8b1f233f0c13b7f76d8ba1b  Sources/MacAwakeCore/PowerParsing.swift
+a21ee463774d11b8f3ccf119e8f3a545cec9a35910315503210306670b5e6bd0  Tests/ReliabilityReplay/main.swift
+74b28a0e8ef293a08527b3e478713d8b06544fab7ce1c1944d679f4a1e3d588a  scripts/replay-reliability.sh
+=== GUI compile (no launch) ===
+Building for production...
+[0/10] Copying Localizable.strings
+[0/10] Copying SessionUI.strings
+[4/10] Copying Info.plist
+[4/10] Write sources
+[7/10] Write swift-version--58304C5D6DBC2206.txt
+[9/11] Compiling MacAwakeCore AutomationCore.swift
+[10/12] Compiling MacAwake AppDelegate.swift
+/private/var/folders/m8/tgs61s_x64bf2rs9w1_q8w8w0000gn/T/tmp.niAMtRUEIE/after/Sources/MacAwake/ProcessScanner.swift:162:16: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination.
+160 |         var nameBuffer = [CChar](repeating: 0, count: 1024)
+161 |         guard proc_name(pid, &nameBuffer, 1024) > 0 else { return firstArg }
+162 |         return String(cString: nameBuffer)
+    |                `- warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination.
+163 |     }
+164 | 
+
+/private/var/folders/m8/tgs61s_x64bf2rs9w1_q8w8w0000gn/T/tmp.niAMtRUEIE/after/Sources/MacAwake/Views/AutomationTabView.swift:105:66: warning: converting non-sendable function value to '@isolated(any) @Sendable (Bool) -> Void' may introduce data races
+103 |     var body: some View {
+104 |         HStack(spacing: 12) {
+105 |             Toggle("", isOn: Binding(get: { rule.enabled }, set: onToggle))
+    |                                                                  `- warning: converting non-sendable function value to '@isolated(any) @Sendable (Bool) -> Void' may introduce data races
+106 |                 .labelsHidden()
+107 |                 .tint(.orange)
+[10/12] Write Objects.LinkFileList
+[11/12] Linking MacAwake
+Build of product 'MacAwake' complete! (14.19s)
+=== Original assertion suite ===
+[0/1] Planning build
+Building for production...
+[0/4] Write sources
+[1/4] Write swift-version--58304C5D6DBC2206.txt
+[3/5] Compiling MacAwakeTests main.swift
+[3/5] Write Objects.LinkFileList
+[4/5] Linking MacAwakeTests
+Build of product 'MacAwakeTests' complete! (1.24s)
+✅ tab 分隔 SleepDisabled=1 → on
+✅ 空格分隔 SleepDisabled=0 → off
+✅ 多行输出取 SleepDisabled 所在行
+✅ 无 SleepDisabled → unknown
+✅ 非法值 → unknown
+✅ 空输出 → unknown
+✅ not charging 不误判为 charging
+✅ charging 正常识别
+✅ discharging 正常识别
+✅ charged 正常识别
+✅ finishing charge 正常识别
+✅ 无状态词 → nil
+✅ 定时会话剩余 1800 秒
+✅ 定时会话未到期
+✅ 定时会话到期判定（等号也算到期）
+✅ 不限时会话剩余为 nil
+✅ 不限时会话永不到期
+✅ 无会话 → 期望关闭，且不算会话结束
+✅ 未到期的定时会话 → 期望开启
+✅ 到期 + 开启强制睡眠 → 结束会话并强制睡眠
+✅ 到期 + 关闭强制睡眠 → 只解除
+✅ 不限时会话不受 forceSleep 影响
+✅ 启动接管：系统关闭 → 结束会话且无原因（不提示用户）
+✅ 启动接管：系统开启 + 无到期时间 → 不限时沿用
+✅ 启动接管：系统开启 + 到期时间未到 → 沿用
+✅ 启动接管：系统开启 + 到期时间已过 → 立刻释放（原因 missed）
+✅ 启动接管：系统读取失败（unknown）按关闭处理，不会误开
+✅ 期望 1 / 实际 1 → 已符合
+✅ 期望 1 / 实际 0 → 判定为漂移，需要重新施加
+✅ 期望 0 / 实际 0 → 已符合
+✅ 期望 0 / 实际 1 → 需要释放
+✅ 读不到状态 → 一律视为不符合（触发一次写+回读校验）
+✅ 首次运行不算重启
+✅ 开机时间相同 → 未重启
+✅ 开机时间差 < 1s 视为抖动
+✅ 开机时间不同 → 重启
+✅ 开机时间为 0（读取失败）→ 不误判为重启
+✅ 纯数字 = 分钟
+✅ 30m
+✅ 1h
+✅ 1h30m
+✅ 1.5h
+✅ 中文单位
+✅ 大写单位
+✅ 首尾空白忽略
+✅ 下限：1 分钟合法
+✅ 上限：24 小时合法
+✅ 低于下限（0）→ nil
+✅ 低于下限（30 秒）→ nil
+✅ 超过上限（25h）→ nil
+✅ 空输入 → nil
+✅ 无法解析 → nil
+✅ 末尾缺单位 → nil
+✅ 中间夹字符 → nil
+✅ 纯单位无数字 → nil
+✅ 负数 → nil
+✅ 5400 秒 = 1 小时 30 分
+✅ 剩余 61 秒向上取整为 2 分钟
+✅ 剩余不足 1 分钟也显示 1 分钟
+✅ 剩余 3600 秒 = 1 小时 0 分
+✅ 剩余 5400 秒 = 1 小时 30 分
+✅ 空转 +5s
+✅ 空转封顶 120s
+✅ 命中减半
+✅ 命中下限 5s
+✅ 初始间隔 15s
+✅ 默认规则命中 Renderer
+✅ 自定义关键词命中
+✅ 不相关路径不命中
+✅ 大小写不敏感
+✅ 关默认规则后只剩自定义
+✅ 无规则不匹配任何
+✅ 小核进程 CPU 超阈值 → 大核
+✅ 小核进程 CPU 不高 → 保持
+✅ 系统整体不忙 → 不动
+✅ 大核进程 CPU 降回阈值 70% 以下 → 钉回小核
+✅ 大核进程 CPU 在滞回区内 → 保持
+✅ 合盖事件命中 lidClosed
+✅ 开盖事件不命中 lidClosed
+✅ 开盖事件命中 lidOpened
+✅ 插电命中 pluggedIn
+✅ 拔电不命中 pluggedIn
+✅ 电量 40→29 跌破 30 命中
+✅ 电量 25→20 已在线下不重复触发
+✅ 电量越线但盖子开着不触发（要求合盖）
+✅ 电量越线且合盖 → 触发
+✅ 电量 20→31 升破 30 命中 batteryAbove
+✅ matchingRules 只返回启用且命中的
+✅ 预置规则可解码往返
+✅ 合盖总时长 = 1.5h
+✅ 睡着合盖时长 = 1.5h
+✅ 平均掉电速度 = 10 %/h
+✅ 平均功率 = 9W
+✅ 平均合盖→入睡 = 45 分钟
+✅ 未结束事件用当前时间算时长
+✅ 无电量读数不出掉电速度
+✅ 事件数含未结束
+✅ StatsStore 日 key 格式
+
+全部通过 98/98
+=== Fixed-input replay ===
+PASS duration "90" | expected=5400.00s actual=5400.00s
+PASS duration "  45m  " | expected=2700.00s actual=2700.00s
+PASS duration "1h30m" | expected=5400.00s actual=5400.00s
+PASS duration "1 小时 30 分钟" | expected=5400.00s actual=5400.00s
+PASS duration "1H, 30M" | expected=5400.00s actual=5400.00s
+PASS duration "1时，30分" | expected=5400.00s actual=5400.00s
+PASS duration ".5h" | expected=1800.00s actual=1800.00s
+PASS duration "1.5h" | expected=5400.00s actual=5400.00s
+PASS duration "1" | expected=60.00s actual=60.00s
+PASS duration "24h" | expected=86400.00s actual=86400.00s
+PASS duration "0.5" | expected=rejected actual=rejected
+PASS duration "24h1m" | expected=rejected actual=rejected
+PASS duration "1h30" | expected=rejected actual=rejected
+PASS duration "1,5h" | expected=rejected actual=rejected
+PASS duration "1，5小时" | expected=rejected actual=rejected
+PASS duration "1 5" | expected=rejected actual=rejected
+PASS duration "1\t5m" | expected=rejected actual=rejected
+PASS duration ",30m" | expected=rejected actual=rejected
+PASS duration "30m，" | expected=rejected actual=rejected
+PASS duration "1h,,30m" | expected=rejected actual=rejected
+PASS duration "1e2" | expected=rejected actual=rejected
+PASS duration "0x1p4" | expected=rejected actual=rejected
+PASS duration "1hX30m" | expected=rejected actual=rejected
+PASS clock rollback while closed | expected=0s actual=0.0s
+PASS record with reversed timestamps | expected=0s actual=0.0s
+PASS aggregate observed duration | expected=165s actual=165.0s
+PASS valid sleep latency only | expected=120s actual=120.00s
+PASS preserve episode count including open record | expected=3 actual=3
+PASS genuine zero-duration event contributes | expected=60s actual=60.00s
+RESULT 29/29 passed

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141831">
+<meta name="description" content="MacAwake 是开源的 macOS 菜单栏工具。给编译和下载留一段合盖运行的时间，到点交还给系统。">
+<title>MacAwake · 合盖之后</title>
+<link rel="icon" href="assets/macawake.png">
+<link rel="stylesheet" href="assets/showcase.css">
+<script defer src="assets/showcase.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><a class="brand" href="#main"><img src="assets/macawake.png" width="38" height="38" alt="">MacAwake</a><nav aria-label="主导航"><a href="#lab">会话模拟</a><a href="#film">短片</a><a class="repo" href="https://github.com/RayMorTwinkle/MacAwake">GitHub ↗</a></nav></header>
+<main id="main">
+<section class="hero"><div class="orb" aria-hidden="true"><canvas id="moon"></canvas></div>
+<div class="wrap hero-inner"><p class="platform"><i></i> macOS 菜单栏工具</p>
+<h1>合上盖子，<br><em>让任务继续。</em></h1>
+<p class="lead">编译还差半小时？在菜单栏设好结束时间。合盖后让 Mac 继续运行，到点恢复系统休眠设置。</p>
+<div class="links"><a class="primary" href="#lab">试试定时会话 <span>↓</span></a><a class="text-link" href="https://github.com/RayMorTwinkle/MacAwake#readme">安装指南 ↗</a></div>
+</div></section>
+<div class="spec"><div class="wrap specs"><span>适用系统 <b>macOS 13+</b></span><span>原生实现 <b>Swift / AppKit</b></span><span>开源协议 <b>GPL-3.0</b></span></div></div>
+<section class="wrap split" id="lab">
+<div><p class="kicker">会话模拟</p><h2>当系统设置<br>被改回去。</h2><p>开始一次定时会话，再试着从外部关掉「防止休眠」。观察 MacAwake 如何对照你的选择，处理这次偏差。</p><p class="fine">此处使用演示时钟，仅在网页内模拟。所有操作都在浏览器中完成。</p></div>
+<div class="console"><header><span class="dots" aria-hidden="true">● ● ●</span><b>MacAwake</b><small>模拟器</small></header>
+<div class="console-body"><div class="session"><span id="phase">等待开启</span><strong id="timer">——</strong></div>
+<dl><div><dt>用户意图</dt><dd id="intent">默认休眠</dd></div><div><dt>系统设置</dt><dd id="actual">默认休眠</dd></div></dl>
+<label class="fault"><input type="checkbox" id="fail"> 模拟开启写入失败</label><div class="controls"><button id="start">开启 30 分钟</button><button id="drift" disabled>模拟外部改写</button><button id="expire" disabled>跳至到期</button><button id="cancel" hidden>取消会话</button></div><p role="status" id="event">点「开启 30 分钟」开始体验。</p></div></div>
+</section>
+<section class="film" id="film"><div class="wrap"><p class="kicker">产品短片</p><h2>跟随一次合盖。</h2><video controls playsinline preload="none" poster="assets/film-poster.jpg" aria-label="MacAwake 中文产品短片"><source src="media/promo.mp4" type="video/mp4"></video><p><a href="media/promo.mp4">打开视频文件 ↗</a></p></div></section>
+<section class="wrap details"><div><p class="kicker">使用之前</p><h2>合盖前的<br>几个选择。</h2></div><div>
+<details open><summary>怎样设定结束时间？</summary><p>在菜单中选用预设时长，或输入自定义时长。定时会话可以延长。到点后是否立即强制睡眠，由「到点后强制睡眠」选项控制。</p></details>
+<details><summary>退出应用会怎样？</summary><p>正常退出时，应用会尝试释放定时会话。不限时会话会保留现有系统设置，直到你再次更改。</p></details>
+<details><summary>还可以管理什么？</summary><p>主窗口提供电源信息、能效调度、自动化规则和统计。可以按电源与合盖事件组织动作，也可以回看合盖记录。</p></details>
+<details><summary>怎样复核这次重构？</summary><p>同一组菜单断言，备份通过 4/8，重构后通过 8/8。对照实验使用内存电源替身，其中一个场景是写入失败后菜单能否如实显示「尚未确认开启」。<a href="https://github.com/RayMorTwinkle/MacAwake/blob/HEAD/docs/evals/refactor-1126-report.md">阅读评测原文 ↗</a></p></details>
+</div></section>
+</main><footer class="wrap"><b>MacAwake</b><a href="https://github.com/RayMorTwinkle/MacAwake">RayMorTwinkle / GitHub ↗</a></footer>
+</body></html>

@@ -1,0 +1,27 @@
+swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+Target: arm64-apple-macosx15.0
+ProductName:		macOS
+ProductVersion:		15.3.1
+BuildVersion:		24D70
+sdk=15.5 mode=-O TZ=UTC
+revision=daa8c300ab4f92b758fe357f59b8633ba0689a96
+8a7f413c3d5cd4e9fc60bae8c565c8e5f044e1041ae7a3d91d4f896b5ee0669d  Tools/PowerReplay/main.swift
+fc05b7c4a2f9153515741e59b73c4ab70c573273a2b288c6d2064f5c7f6c2177  PowerParsing.swift
+PASS	tab-on	expected=on	actual=on
+PASS	space-off	expected=off	actual=off
+PASS	missing	expected=unknown	actual=unknown
+PASS	unsupported-value	expected=unknown	actual=unknown
+FAIL	prefix-before-field	expected=on	actual=unknown
+FAIL	name-in-message	expected=unknown	actual=on
+FAIL	message-before-field	expected=off	actual=on
+FAIL	conflicting-fields	expected=unknown	actual=off
+PASS	matching-fields	expected=on	actual=on
+FAIL	malformed-duplicate	expected=unknown	actual=on
+FAIL	crlf	expected=off	actual=unknown
+PASS	discharging	expected=discharging	actual=discharging
+PASS	not-charging	expected=not charging	actual=not charging
+PASS	finishing	expected=finishing charge	actual=finishing charge
+PASS	missing-state	expected=nil	actual=nil
+FAIL	word-prefix	expected=nil	actual=charged
+FAIL	word-suffix	expected=nil	actual=charging
+passed=9 failed=8 total=17

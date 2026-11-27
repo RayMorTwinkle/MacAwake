@@ -1,0 +1,20 @@
+swift-driver version: 1.120.5 Apple Swift version 6.1.2 (swiftlang-6.1.2.1.2 clang-1700.0.13.5)
+Target: arm64-apple-macosx15.0
+ProductName:		macOS
+ProductVersion:		15.3.1
+BuildVersion:		24D70
+sdk=15.5 mode=-O TZ=UTC
+revision=daa8c300ab4f92b758fe357f59b8633ba0689a96
+e7657c8c3d44bc80e716302248e7f645baca587969b7dd51553cceac8ce00421  Tools/SessionReplay/Fixtures.swift
+a5751dfab904a9bbd1c9bc538764e91b220cef3031ce3bf5f8371ee371bebb8c  Tools/SessionReplay/MenuProbe.swift
+f3d2bff8143e3e3cc6734b7178138b318d700c6b8dd2ee10cfaedccb2d25870f  Sources/MacAwake/AppDelegate.swift
+7ac4093d14b7386fa4fd6965c422105827b841637eefe4885acf5a390404a5cb  Sources/MacAwake/SessionController.swift
+FAIL	rejected-write	expected=状态：尚未确认开启	actual=状态：合盖不休眠（不限时）
+FAIL	unreadable-active	expected=状态：尚未确认开启	actual=状态：合盖不休眠（不限时）
+PASS	cancel-pending	expected=状态：合盖休眠（默认）	actual=状态：合盖休眠（默认）
+PASS	confirmed	expected=状态：合盖不休眠（不限时）	actual=状态：合盖不休眠（不限时）
+PASS	external-change-repaired	expected=1/on	actual=1/on
+FAIL	expired-release-denied	expected=定时已到，尚未确认恢复合盖休眠	actual=定时到点：已恢复合盖休眠并强制睡眠
+FAIL	forced-sleep-request	expected=已恢复合盖休眠，并已请求立即睡眠	actual=定时到点：已恢复合盖休眠并强制睡眠
+PASS	ordinary-expiry	expected=定时到点：已恢复合盖休眠	actual=定时到点：已恢复合盖休眠
+passed=4 failed=4 total=8
