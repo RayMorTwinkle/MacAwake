@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
 
     private var statusItem: NSStatusItem!
     private var statusMenu: NSMenu!
+    private var displayedSymbol: String?
 
     private let powerManager = PowerManager()
     private let controller = SessionController()
@@ -34,11 +35,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
 
     private var isLaunchAtLoginEnabled: Bool {
         SMAppServiceUtil.isEnabled
-    }
-
-    /// "对用户来说算不算开着"：会话存在，或系统值仍为 1（外部开启的情况）
-    private var isEffectivelyOn: Bool {
-        controller.session != nil || controller.systemState == .on
     }
 
     private var batteryShowRaw: Bool {
@@ -101,14 +97,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
 
     private func updateIcon() {
         guard let button = statusItem?.button else { return }
-        let image: NSImage
-        if controller.session != nil || controller.systemState == .on {
-            image = Icon.moonFilled
-        } else if controller.systemState == .off {
-            image = Icon.moonOutline
-        } else {
-            image = Icon.moonQuestion
-        }
+        let symbol = controller.statusSymbol
+        guard symbol != displayedSymbol,
+              let image = Icon.status(symbol: symbol, description: controller.feedbackTitle) else { return }
+        displayedSymbol = symbol
         image.isTemplate = true
         button.image = image
     }
@@ -128,7 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
     }
 
     private func togglePower() {
-        if isEffectivelyOn {
+        if controller.canTurnOff {
             controller.turnOff()
         } else {
             controller.turnOn(duration: nil)
@@ -145,12 +137,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, @unchecked Sendable {
                               ? String(localized: "检测到重启，已沿用系统当前设置：合盖不休眠")
                               : String(localized: "检测到重启，当前为合盖休眠（默认）"))
         case .missedDeadline:
-            Notifier.post(title: "MacAwake", body: String(localized: "上次定时已过期，已恢复合盖休眠"))
+            Notifier.post(title: "MacAwake", body: String(localized: "上次定时已过期", table: "SessionUI"))
         case .timerExpired(let forcedSleep):
-            Notifier.post(title: "MacAwake",
-                          body: forcedSleep
-                              ? String(localized: "定时到点：已恢复合盖休眠并强制睡眠")
-                              : String(localized: "定时到点：已恢复合盖休眠"))
+            let message: String
+            if controller.systemState != .off {
+                message = String(localized: "定时已到，尚未确认恢复合盖休眠", table: "SessionUI")
+            } else if forcedSleep {
+                message = String(localized: "已恢复合盖休眠，并已请求立即睡眠", table: "SessionUI")
+            } else {
+                message = String(localized: "定时到点：已恢复合盖休眠")
+            }
+            Notifier.post(title: "MacAwake", body: message)
         case .driftRepaired:
             // 外部改写可能反复发生，不进系统通知（避免刷屏），只在菜单与日志里体现
             break
@@ -271,7 +268,9 @@ extension AppDelegate: NSMenuDelegate {
 
         // 1. 状态
         let stateTitle: String
-        if let session = controller.session {
+        if controller.awaitingConfirmation {
+            stateTitle = String(localized: "状态：尚未确认开启", table: "SessionUI")
+        } else if let session = controller.session {
             if let remaining = session.remaining(now: Date()) {
                 stateTitle = "\(String(localized: "状态：合盖不休眠")) · \(remainingText(remaining))"
             } else {
@@ -291,7 +290,7 @@ extension AppDelegate: NSMenuDelegate {
         // 1b. 漂移提示（外部改写被自动修复的次数）
         if controller.driftRepairCount > 0 {
             let driftItem = NSMenuItem(
-                title: "⚠️ " + String(format: String(localized: "已被外部修改 %d 次，已自动恢复"), controller.driftRepairCount),
+                title: String(format: String(localized: "已自动重新施加设置 %d 次", table: "SessionUI"), controller.driftRepairCount),
                 action: nil, keyEquivalent: ""
             )
             driftItem.isEnabled = false
@@ -299,9 +298,14 @@ extension AppDelegate: NSMenuDelegate {
         }
 
         // 2. 开关
+        let toggleTitle: String
+        if controller.awaitingConfirmation {
+            toggleTitle = String(localized: "取消开启请求", table: "SessionUI")
+        } else {
+            toggleTitle = controller.canTurnOff ? String(localized: "关闭合盖不休眠") : String(localized: "开启合盖不休眠")
+        }
         let powerItem = NSMenuItem(
-            title: isEffectivelyOn ? String(localized: "关闭合盖不休眠")
-                                   : String(localized: "开启合盖不休眠"),
+            title: toggleTitle,
             action: #selector(togglePowerFromMenu), keyEquivalent: ""
         )
         powerItem.target = self

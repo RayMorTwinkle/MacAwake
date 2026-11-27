@@ -6,6 +6,7 @@ struct PowerTabView: View {
     @ObservedObject var model: AppModel
 
     @State private var customText = ""
+    @State private var invalidDuration = false
     @State private var preset: Int?
     @State private var loginError: String?
 
@@ -37,9 +38,10 @@ struct PowerTabView: View {
     // MARK: Hero
 
     private var heroCard: some View {
-        let on = model.isEffectivelyOn
+        let controller = model.controller
+        let on = controller.systemState == .on
         return HStack(spacing: 18) {
-            Image(systemName: on ? "moon.fill" : "moon")
+            Image(systemName: controller.statusSymbol)
                 .font(.system(size: 42))
                 .foregroundStyle(on ? AnyShapeStyle(Color.indigo.gradient) : AnyShapeStyle(Color.secondary))
                 .frame(width: 76, height: 76)
@@ -47,7 +49,7 @@ struct PowerTabView: View {
                             in: Circle())
 
             VStack(alignment: .leading, spacing: 7) {
-                Text(on ? "合盖不休眠" : "合盖正常休眠")
+                Text(controller.feedbackTitle)
                     .font(.system(.largeTitle, design: .rounded).bold())
                 if let remain = model.remainingSeconds {
                     // 剩余时间是 hero 卡的动态主角，给大号等宽数字
@@ -59,11 +61,11 @@ struct PowerTabView: View {
                 HStack(spacing: 8) {
                     if on && model.remainingSeconds == nil {
                         Chip(text: "不限时", color: .indigo)
-                    } else if !on {
+                    } else if controller.systemState == .off && !controller.awaitingConfirmation {
                         Chip(text: "系统默认", color: .secondary)
                     }
                     if model.controller.driftRepairCount > 0 {
-                        Chip(text: "已被外部修改 \(model.controller.driftRepairCount) 次 · 均已自动恢复", color: .orange)
+                        Chip(text: String(format: String(localized: "已自动重新施加设置 %d 次", table: "SessionUI"), controller.driftRepairCount), color: .orange)
                             .lineLimit(1)
                             .truncationMode(.tail)
                             .minimumScaleFactor(0.8)
@@ -74,9 +76,9 @@ struct PowerTabView: View {
             Spacer()
 
             Button {
-                on ? model.controller.turnOff() : model.controller.turnOn(duration: nil)
+                controller.canTurnOff ? controller.turnOff() : controller.turnOn(duration: nil)
             } label: {
-                Text(on ? "关闭" : "开启")
+                Text(controller.awaitingConfirmation ? String(localized: "取消开启请求", table: "SessionUI") : (on ? "关闭" : "开启"))
                     .font(.headline)
                     .frame(minWidth: 76)
             }
@@ -111,12 +113,19 @@ struct PowerTabView: View {
                     TextField("自定义时长（如 45m、1h30m、90）", text: $customText)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit(startCustom)
+                        .onChange(of: customText) { _ in invalidDuration = false }
                     Button("开始", action: startCustom)
                         .controlSize(.regular)
                     if model.controller.session?.isTimed == true {
                         Button("延长 30 分钟") { model.controller.extend(by: 30 * 60) }
                     }
                     Spacer()
+                }
+
+                if invalidDuration {
+                    Text(String(localized: "请输入 1 分钟到 24 小时之间的时长（例如 90、45m、1h30m）"))
+                        .font(.callout)
+                        .foregroundStyle(.red)
                 }
 
                 Toggle(isOn: Binding(
@@ -173,6 +182,7 @@ struct PowerTabView: View {
 
     private func startCustom() {
         guard let seconds = DurationFormat.parse(customText) else {
+            invalidDuration = true
             NSSound.beep()
             return
         }

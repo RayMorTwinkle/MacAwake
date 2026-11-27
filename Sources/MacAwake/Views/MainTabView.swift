@@ -58,10 +58,6 @@ final class AppModel: ObservableObject {
 
     // MARK: - 电源页派生状态
 
-    var isEffectivelyOn: Bool {
-        controller.session != nil || controller.systemState == .on
-    }
-
     var remainingSeconds: TimeInterval? {
         controller.session?.remaining(now: now)
     }

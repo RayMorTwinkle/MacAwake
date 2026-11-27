@@ -10,42 +10,40 @@ public enum DurationFormat {
     /// 允许的最长时长：24 小时（再长就用"不限时"）
     public static let maximum: TimeInterval = 24 * 60 * 60
 
-    /// 解析用户输入或预设时长的文本。
-    ///
-    /// 支持：`90`（纯数字 = 分钟）、`90m`、`1h`、`1h30m`、`1.5h`、`1 小时 30 分钟`。
-    /// 返回 nil 表示非法、无法解析，或超出 1 分钟 – 24 小时。
-    /// 注意 `1h30`（末段缺单位）会被拒绝 —— 宁可报错也不猜。
+    // 长单位排在短单位前面，保证「分钟」作为完整单位消费。
+    private static let units: [(text: String, seconds: TimeInterval)] = [
+        ("小时", 3600), ("时", 3600), ("h", 3600),
+        ("分钟", 60), ("分", 60), ("m", 60),
+    ]
+
+    /// 支持十进制分钟数，或一个以上带单位的分量，例如 90、1.5h、1 小时 30 分钟。
+    /// 空格与单个逗号可分隔完整分量。数字中间的分隔符不推测其含义。
     public static func parse(_ text: String) -> TimeInterval? {
-        var s = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !s.isEmpty else { return nil }
-        s = s.replacingOccurrences(of: " ", with: "")
-        s = s.replacingOccurrences(of: "\t", with: "")
-        s = s.replacingOccurrences(of: ",", with: "")
-        s = s.replacingOccurrences(of: "，", with: "")
-
-        // 纯数字 = 分钟
-        if let minutes = Double(s) {
-            return clamp(minutes * 60)
-        }
-
-        let pattern = try! NSRegularExpression(pattern: "([0-9]*\\.?[0-9]+)(小时|时|h|分钟|分|m)")
-        let ns = s as NSString
-        let matches = pattern.matches(in: s, range: NSRange(location: 0, length: ns.length))
-        guard !matches.isEmpty else { return nil }
-
-        var consumed = 0
+        let input = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var rest = input[...]
         var total: TimeInterval = 0
-        for match in matches {
-            // 匹配之间出现空洞（如 "1habc30m"）→ 直接判定非法
-            guard match.range.location == consumed else { return nil }
-            consumed = match.range.location + match.range.length
-            guard let value = Double(ns.substring(with: match.range(at: 1))) else { return nil }
-            let unit = ns.substring(with: match.range(at: 2))
-            total += (unit == "h" || unit == "小时" || unit == "时") ? value * 3600 : value * 60
-        }
-        // 末尾还有没被消费的字符 → 非法
-        guard consumed == ns.length else { return nil }
+        var hasUnit = false
 
+        while !rest.isEmpty {
+            let number = rest.prefix { $0.isASCII && ($0.isNumber || $0 == ".") }
+            guard let value = Double(number) else { return nil }
+            rest = rest.dropFirst(number.count).drop(while: \.isWhitespace)
+            if rest.isEmpty {
+                // 裸数字只有单独出现时才代表分钟。「1h30」缺少第二个单位。
+                return hasUnit ? nil : clamp(value * 60)
+            }
+
+            guard number.last != ".", let unit = units.first(where: { rest.hasPrefix($0.text) }) else {
+                return nil
+            }
+            total += value * unit.seconds
+            hasUnit = true
+            rest = rest.dropFirst(unit.text.count).drop(while: \.isWhitespace)
+            if rest.first == "," || rest.first == "，" {
+                rest = rest.dropFirst().drop(while: \.isWhitespace)
+                guard !rest.isEmpty else { return nil }
+            }
+        }
         return clamp(total)
     }
 

@@ -38,9 +38,15 @@ public struct LidEpisode: Codable, Equatable, Identifiable, Sendable {
         self.averageWatts = averageWatts
     }
 
-    /// 合盖持续秒数（未结束的用"现在"算）
+    /// 合盖持续秒数。系统时钟回拨时，界面暂时显示零。
     public func duration(now: Date = Date()) -> TimeInterval {
-        (endedAt ?? now).timeIntervalSince(closedAt)
+        observedDuration(now: now) ?? 0
+    }
+
+    /// 保留异常与零耗时的区别，避免用零修饰平均值。
+    fileprivate func observedDuration(now: Date) -> TimeInterval? {
+        let elapsed = (endedAt ?? now).timeIntervalSince(closedAt)
+        return elapsed >= 0 && elapsed.isFinite ? elapsed : nil
     }
 
     /// 本次掉电 %（结束才有效）
@@ -60,7 +66,7 @@ public struct LidEpisode: Codable, Equatable, Identifiable, Sendable {
 public struct StatsSummary: Equatable, Sendable {
     /// 样本里的合盖总时长（秒）
     public var totalLidSeconds: TimeInterval = 0
-    /// 其中真正睡着的合盖时长
+    /// 其中以入睡结束的事件时长（合盖到入睡）
     public var sleptLidSeconds: TimeInterval = 0
     /// 合盖 → 入睡平均耗时（秒）
     public var avgCloseToSleepSeconds: TimeInterval?
@@ -68,7 +74,7 @@ public struct StatsSummary: Equatable, Sendable {
     public var avgDrainPerHour: Double?
     /// 平均放电功率（瓦）
     public var avgWatts: Double?
-    /// 完成事件数
+    /// 范围内的合盖事件数，包括进行中的事件
     public var episodeCount: Int = 0
 }
 
@@ -84,9 +90,9 @@ public enum StatsMath {
         var watts: [Double] = []
 
         for e in episodes {
-            let d = e.duration(now: now)
+            guard let d = e.observedDuration(now: now) else { continue }
             s.totalLidSeconds += d
-            if e.endKind == .slept {
+            if e.endKind == .slept, e.endedAt != nil {
                 s.sleptLidSeconds += d
                 closeToSleep.append(d)
             }

@@ -1,0 +1,10 @@
+"合盖不休眠" = "Lid sleep disabled";
+"合盖正常休眠" = "Normal lid sleep";
+"系统状态未知" = "System state unknown";
+"尚未确认开启" = "Keep-awake unconfirmed";
+"状态：尚未确认开启" = "Status: Keep-awake unconfirmed";
+"取消开启请求" = "Cancel request";
+"已恢复合盖休眠，并已请求立即睡眠" = "Lid sleep restored. Immediate sleep requested.";
+"定时已到，尚未确认恢复合盖休眠" = "Timer expired. Lid sleep restoration is unconfirmed.";
+"上次定时已过期" = "The previous timer expired.";
+"已自动重新施加设置 %d 次" = "Setting automatically reapplied %d time(s)";
